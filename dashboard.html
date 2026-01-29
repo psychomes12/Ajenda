@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dashboard Warga - Jengan Danum</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .dashboard-body { overflow-y: auto; height: auto; background: #f4f4f4; }
+        .dash-header { position: sticky; top: 0; z-index: 100; background: #2b452e; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .dash-logo { font-weight: 700; font-size: 1.2rem; color: white; }
+        .btn-logout { font-size: 0.8rem; padding: 6px 15px; border-radius: 20px; background: rgba(255,255,255,0.2); color: white; text-decoration: none; transition: 0.3s; }
+        .dash-container { max-width: 600px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; padding-bottom: 80px; }
+        .dash-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: transform 0.2s; }
+        .card-hover:hover { transform: translateY(-5px); cursor: pointer; border: 1px solid #2b452e; }
+        .card-head { background: #2b452e; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .card-head h3 { font-size: 1rem; font-weight: 600; margin: 0; }
+        .card-body { padding: 20px; color: #333; }
+        .chart-grid { display: flex; flex-direction: column; gap: 30px; margin-bottom: 25px; align-items: center; }
+        @media (min-width: 768px) { .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; } }
+        .chart-box { width: 100%; display: flex; flex-direction: column; align-items: center; }
+        .chart-wrapper { position: relative; width: 100%; height: 260px !important; display: flex; justify-content: center; }
+        canvas { max-width: 100%; max-height: 100%; }
+        .budget-summary { display: flex; justify-content: space-between; background: #f8f9fa; padding: 15px; border-radius: 12px; margin-top: 15px; text-align: center; }
+        @media (max-width: 480px) { .budget-summary { flex-direction: column; gap: 15px; } .bs-box { border-bottom: 1px dashed #ccc; padding-bottom: 10px; } .bs-box:last-child { border-bottom: none; } }
+        .bs-box h5 { margin: 0; color: #777; font-size: 0.7rem; font-weight: normal; } .bs-box span { font-weight: 700; color: #333; font-size: 0.9rem; } .bs-sisa span { color: #28a745; }
+        .source-list { margin-top: 15px; display: flex; flex-direction: column; gap: 10px; }
+        .source-item { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+        .source-info h4 { margin: 0; font-size: 0.9rem; color: #333; } .source-info small { color: #888; font-size: 0.75rem; }
+        .source-amount { font-weight: 700; color: #2b452e; font-size: 0.9rem; }
+        .pop-grid { display: flex; gap: 10px; text-align: center; }
+        .pop-item { flex: 1; background: #f8f9fa; padding: 15px 5px; border-radius: 12px; border: 1px solid #eee; }
+        .pop-item i { font-size: 1.5rem; color: #2b452e; margin-bottom: 5px; } .pop-item h4 { font-size: 0.7rem; margin: 0; color: #666; } .pop-item span { font-weight: 700; font-size: 1.1rem; color: #333; }
+        .form-group { margin-bottom: 12px; }
+        .dash-input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ccc; }
+        .file-upload-label { display: block; width: 100%; padding: 12px; background: #e9ecef; text-align: center; border-radius: 10px; cursor: pointer; color: #555; font-size: 0.9rem; border: 1px dashed #999; }
+        .btn-submit { width: 100%; padding: 12px; background: #2b452e; color: white; border: none; border-radius: 50px; font-weight: 700; margin-top: 5px; cursor: pointer; }
+        .modal-full { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 2000; opacity: 0; visibility: hidden; transition: 0.3s; display: flex; justify-content: center; align-items: flex-end; }
+        .modal-full.show { opacity: 1; visibility: visible; }
+        .modal-sheet { background: white; width: 100%; max-width: 600px; height: 85vh; border-radius: 25px 25px 0 0; display: flex; flex-direction: column; transform: translateY(100%); transition: 0.4s; }
+        .modal-full.show .modal-sheet { transform: translateY(0); }
+        .modal-header { padding: 20px; background: #2b452e; color: white; display: flex; justify-content: space-between; align-items: center; border-radius: 25px 25px 0 0; }
+        .close-btn { font-size: 1.8rem; cursor: pointer; color: white; }
+        .modal-body { flex: 1; overflow-y: auto; padding: 20px; }
+        .timeline-item { background: white; padding: 15px; margin-bottom: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
+        .tl-left h5 { margin: 0; font-size: 0.95rem; color: #333; } .tl-left small { color: #2b452e; font-weight: 600; font-size: 0.8rem; }
+        .tl-right { text-align: right; } .tl-nominal { font-weight: 700; display: block; color: #333; }
+        .badge { font-size: 0.7rem; padding: 4px 8px; border-radius: 5px; color: white; display: inline-block; margin-top: 2px; }
+        .bg-success { background: #28a745; } .bg-warning { background: #ffc107; color: #333; } .bg-secondary { background: #6c757d; }
+        .news-item { border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 15px; } .news-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .news-date { font-size: 0.75rem; color: #888; display: block; margin-bottom: 5px; } .news-title { font-weight: 700; font-size: 1.1rem; color: #2b452e; margin-bottom: 8px; display: block; }
+        .news-img { width: 100%; height: 180px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; border: 1px solid #eee; } .news-content { font-size: 0.9rem; color: #555; line-height: 1.5; white-space: pre-line; }
+    </style>
+</head>
+<body class="dashboard-body">
+    <div id="bgSlideshow" class="main-bg-slideshow"></div>
+    <div class="main-overlay"></div>
+
+    <nav class="dash-header">
+        <div class="dash-logo">Dashboard Warga</div>
+        <a href="index.html" class="btn-logout">Keluar</a>
+    </nav>
+
+    <div class="dash-container">
+        
+        <div class="dash-card" onclick="window.location.href='market.html'" style="cursor: pointer; background: linear-gradient(135deg, #2b452e 0%, #3a633e 100%);">
+            <div class="card-body" style="display:flex; align-items:center; justify-content:space-between; padding:25px;">
+                <div>
+                    <h2 style="margin:0; font-size:1.5rem; font-family:'Playfair Display', serif; color: #ffffff !important;">🛍️ Karekng Market</h2>
+                    <p style="margin:5px 0 0 0; opacity:0.9; font-size:0.9rem; color: #ffffff !important;">Jual Beli Produk Lokal Desa</p>
+                </div>
+                <i class="fas fa-store" style="font-size:2.5rem; opacity:0.9; color: #ffffff !important;"></i>
+            </div>
+        </div>
+
+        <div class="dash-card">
+            <div class="card-head"><h3>📢 Kabar Desa Terkini</h3></div>
+            <div class="card-body" id="listBerita"><p style="text-align:center; color:#888;">Memuat kabar desa...</p></div>
+        </div>
+
+        <div class="dash-card">
+            <div class="card-head"><h3>💰 Sumber Dana Desa 2026</h3></div>
+            <div class="card-body">
+                <div class="chart-grid">
+                    <div class="chart-box"><h5>Komposisi Sumber Dana</h5><div class="chart-wrapper"><canvas id="danaChart"></canvas></div></div>
+                    <div class="chart-box"><h5>Status Anggaran</h5><div class="chart-wrapper"><canvas id="usageChart"></canvas></div></div>
+                </div>
+                <div class="budget-summary">
+                    <div class="bs-box"><h5>Total</h5><span id="txtTotal">Rp 0</span></div>
+                    <div class="bs-box"><h5>Terpakai</h5><span id="txtPakai">Rp 0</span></div>
+                    <div class="bs-box bs-sisa"><h5>Sisa</h5><span id="txtSisa">Rp 0</span></div>
+                </div>
+                <h4 style="margin:20px 0 10px; font-size:0.9rem; color:#555;">Rincian Pemasukan:</h4>
+                <div class="source-list" id="listSumber"></div>
+                <button onclick="bukaModalDana()" style="width:100%; margin-top:15px; padding:10px; background:#e9ecef; border:1px solid #ccc; border-radius:8px; cursor:pointer; color:#555;">Lihat Rincian Belanja 📋</button>
+            </div>
+        </div>
+
+        <div class="dash-card">
+            <div class="card-head"><h3>👥 Statistik Penduduk</h3></div>
+            <div class="card-body">
+                <div class="pop-grid">
+                    <div class="pop-item"><i class="fas fa-male"></i><h4>Laki-laki</h4><span id="statLaki">...</span></div>
+                    <div class="pop-item"><i class="fas fa-female"></i><h4>Perempuan</h4><span id="statPr">...</span></div>
+                    <div class="pop-item"><i class="fas fa-users"></i><h4>Total Warga</h4><span id="statTotal">...</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dash-card">
+            <div class="card-head"><h3>📢 Layanan Pengaduan</h3></div>
+            <div class="card-body">
+                <form action="kirim_aduan.php" method="POST" enctype="multipart/form-data">
+                    <div class="form-group"><input type="text" name="nama" class="dash-input" placeholder="Nama Anda (Boleh dikosongkan)"></div>
+                    <div class="form-group"><textarea name="isi" class="dash-input" rows="4" placeholder="Tulis laporan atau keluhan Anda di sini..." required></textarea></div>
+                    <div class="form-group"><label class="file-upload-label" id="labelFoto"><i class="fas fa-camera"></i> <span id="textFoto">Upload Foto Bukti (Opsional)</span><input type="file" name="foto" style="display: none;" onchange="fileTerpilih()"></label></div>
+                    <button type="submit" class="btn-submit">Kirim Laporan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalDana" class="modal-full"><div class="modal-sheet"><div class="modal-header"><h3>Rincian Dana</h3><span class="close-btn" onclick="tutupModalDana()">&times;</span></div><div class="modal-body" id="listLaporan">Loading...</div></div></div>
+
+    <script src="assets/js/script.js"></script>
+    <script>
+        let danaChart = null, usageChart = null;
+        async function loadDashboardData() {
+            try {
+                const resBerita = await fetch('get_pengumuman.php'); const dataBerita = await resBerita.json();
+                let htmlBerita = dataBerita.length ? '' : '<p style="text-align:center;">Belum ada kabar.</p>';
+                dataBerita.forEach(item => { let img = item.foto_url ? `<img src="${item.foto_url}" class="news-img">` : ''; htmlBerita += `<div class="news-item"><span class="news-date">${item.tanggal}</span><span class="news-title">${item.judul}</span>${img}<div class="news-content">${item.isi}</div></div>`; });
+                document.getElementById('listBerita').innerHTML = htmlBerita;
+
+                const resDana = await fetch('get_data_dana.php'); const dataDana = await resDana.json();
+                const fmtRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
+                document.getElementById('txtTotal').innerText = fmtRp(dataDana.total_anggaran);
+                document.getElementById('txtPakai').innerText = fmtRp(dataDana.total_terpakai);
+                document.getElementById('txtSisa').innerText = fmtRp(dataDana.sisa);
+                
+                let htmlSumber = '';
+                if(dataDana.sumber_dana.length === 0) { htmlSumber = '<p style="text-align:center;color:#999;">Belum ada data.</p>'; } else { dataDana.sumber_dana.forEach(item => { htmlSumber += `<div class="source-item"><div class="source-info"><h4>${item.sumber}</h4><small>📅 ${item.tanggal}</small></div><span class="source-amount">${fmtRp(item.nominal)}</span></div>`; }); }
+                document.getElementById('listSumber').innerHTML = htmlSumber;
+
+                const ctx = document.getElementById('danaChart').getContext('2d');
+                if (danaChart) danaChart.destroy();
+                danaChart = new Chart(ctx, { type: 'pie', data: { labels: dataDana.sumber_dana.map(x=>x.sumber), datasets: [{ data: dataDana.sumber_dana.map(x=>x.nominal), backgroundColor: ['#2b452e', '#4caf50', '#81c784', '#a5d6a7'], borderWidth: 1 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 8, usePointStyle: true, padding: 15 } } }, layout: { padding: 0 } } });
+
+                const ctxUsage = document.getElementById('usageChart').getContext('2d');
+                if (usageChart) usageChart.destroy();
+                usageChart = new Chart(ctxUsage, { type: 'doughnut', data: { labels: ['Terpakai', 'Sisa'], datasets: [{ data: [dataDana.total_terpakai, dataDana.sisa], backgroundColor: ['#dc3545', '#28a745'], borderWidth: 1 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 8, usePointStyle: true, padding: 15 } } }, layout: { padding: 25 } } });
+                
+                let htmlKeluar = '';
+                dataDana.laporan.forEach(item => { let badge = item.status === 'Selesai' ? 'bg-success' : 'bg-warning'; htmlKeluar += `<div class="timeline-item"><div class="tl-left"><small>${item.bulan}</small><h5>${item.keterangan}</h5></div><div class="tl-right"><span class="tl-nominal">${fmtRp(item.nominal)}</span><span class="badge ${badge}">${item.status}</span></div></div>`; });
+                document.getElementById('listLaporan').innerHTML = htmlKeluar || '<p style="text-align:center;">Kosong</p>';
+            } catch (e) { console.error(e); }
+
+            try {
+                const resPend = await fetch('get_data_penduduk.php'); 
+                const dataPend = await resPend.json();
+                document.getElementById('statLaki').innerText = dataPend.laki_laki; 
+                document.getElementById('statPr').innerText = dataPend.perempuan; 
+                document.getElementById('statTotal').innerText = parseInt(dataPend.laki_laki) + parseInt(dataPend.perempuan);
+            } catch (error) { console.error("Gagal load penduduk:", error); }
+        }
+
+        function bukaModalDana() { document.getElementById('modalDana').classList.add('show'); }
+        function tutupModalDana() { document.getElementById('modalDana').classList.remove('show'); }
+        function fileTerpilih() { document.getElementById('labelFoto').style.backgroundColor = '#d4edda'; document.getElementById('textFoto').innerHTML = 'Foto Siap!'; }
+
+        document.addEventListener("DOMContentLoaded", () => { loadDashboardData(); });
+    </script>
+</body>
+</html>

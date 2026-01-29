@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Karekng Market - Jengan Danum</title>
+    
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        body { background: #f0f2f5; color: #333; font-family: 'Poppins', sans-serif; margin: 0; padding: 0; }
+        
+        /* HEADER */
+        .market-header { 
+            background: linear-gradient(135deg, #1b3a24 0%, #2b452e 100%); 
+            padding: 15px 20px; color: white; 
+            display: flex; justify-content: space-between; align-items: center; 
+            position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 15px rgba(0,0,0,0.15); 
+        }
+        .market-brand { display: flex; align-items: center; gap: 15px; }
+        .btn-back { color: white; font-size: 1.4rem; text-decoration: none; }
+        .market-title h1 { font-family: 'Playfair Display', serif; margin: 0; font-size: 1.2rem; color: white; }
+        .market-title small { font-size: 0.7rem; opacity: 0.8; letter-spacing: 1px; color: white; display: block; }
+        
+        /* TOMBOL DAFTAR */
+        .btn-jual { 
+            background: #ffc107; color: #333; padding: 8px 15px; 
+            border-radius: 25px; text-decoration: none; font-weight: 700; font-size: 0.8rem; 
+            border: none; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 10px rgba(255, 193, 7, 0.3);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .btn-jual:active { transform: scale(0.95); }
+
+        .market-container { max-width: 900px; margin: 0 auto; padding: 15px; padding-bottom: 80px; }
+
+        /* GRID PRODUK */
+        .market-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        @media (min-width: 600px) { .market-grid { grid-template-columns: repeat(4, 1fr); } }
+
+        .product-card { 
+            background: white; border-radius: 12px; overflow: hidden; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #eee; 
+            display: flex; flex-direction: column; position: relative;
+        }
+        .p-img-box { height: 130px; width: 100%; background: #eee; position: relative; }
+        .p-img-box img { width: 100%; height: 100%; object-fit: cover; }
+        .p-badge { 
+            position: absolute; top: 8px; left: 8px; 
+            background: rgba(0,0,0,0.7); color: white; backdrop-filter: blur(4px);
+            padding: 3px 8px; font-size: 0.6rem; border-radius: 6px; text-transform: uppercase; font-weight: bold;
+        }
+        /* Tombol Hapus Kecil di Pojok Kanan Atas Foto */
+        .btn-delete-item {
+            position: absolute; top: 8px; right: 8px;
+            background: rgba(220, 53, 69, 0.9); color: white;
+            width: 25px; height: 25px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; border: none; font-size: 0.8rem; z-index: 10;
+        }
+
+        .p-info { padding: 10px; flex: 1; display: flex; flex-direction: column; }
+        .p-name { font-weight: 700; font-size: 0.9rem; color: #2b452e; margin-bottom: 4px; line-height: 1.2; }
+        
+        .stok-badge {
+            font-size: 0.7rem; color: #2b452e; background: #e8f5e9; 
+            padding: 2px 8px; border-radius: 4px; width: fit-content; margin-bottom: 5px; font-weight: 600;
+        }
+
+        .p-desc { font-size: 0.7rem; color: #666; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .p-price { font-weight: 800; color: #d32f2f; font-size: 0.95rem; margin-bottom: 8px; margin-top: auto; }
+        
+        .btn-wa { 
+            background: #25D366; color: white; text-align: center; 
+            padding: 8px; border-radius: 8px; text-decoration: none; 
+            font-weight: 600; font-size: 0.8rem; display: block;
+        }
+
+        /* MODAL STYLE */
+        .modal-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.8); z-index: 9999; 
+            display: none; justify-content: center; align-items: center; backdrop-filter: blur(5px); 
+        }
+        .modal-overlay.active { display: flex !important; }
+
+        .modal-box { 
+            background: white; width: 90%; max-width: 450px; max-height: 90vh; 
+            overflow-y: auto; border-radius: 20px; padding: 25px; 
+            animation: popUp 0.3s; position: relative; 
+        }
+        .modal-mini { max-height: auto; margin-top: -100px; } 
+
+        @keyframes popUp { from {transform: scale(0.9); opacity: 0;} to {transform: scale(1); opacity: 1;} }
+        
+        .close-mod { position: absolute; top: 15px; right: 20px; font-size: 2rem; cursor: pointer; color: #888; line-height: 1; font-weight: bold; }
+        
+        .form-section { margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+        .form-section h4 { color: #2b452e; margin-bottom: 15px; font-size: 1rem; border-left: 5px solid #ffc107; padding-left: 10px; margin-top: 0; }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 0.85rem; margin-bottom: 5px; color: #333; font-weight: 600; }
+        .form-input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 10px; font-family: inherit; font-size: 0.9rem; box-sizing: border-box; }
+        
+        .rek-info { background: #e3f2fd; padding: 15px; border-radius: 10px; border: 1px dashed #2196f3; text-align: center; color: #0d47a1; margin-bottom: 15px; }
+        .rek-num { font-size: 1.2rem; font-weight: 800; display: block; margin: 5px 0; letter-spacing: 1px; color: #0d47a1; }
+        .wajib { color: red; }
+    </style>
+</head>
+<body>
+
+    <div class="market-header">
+        <div class="market-brand">
+            <a href="dashboard.html" class="btn-back"><i class="fas fa-arrow-left"></i></a>
+            <div class="market-title">
+                <h1>Karekng Market</h1>
+                <small>Etalase UMKM Desa</small>
+            </div>
+        </div>
+        <button type="button" onclick="bukaModal()" class="btn-jual">
+            <i class="fas fa-plus-circle"></i> Daftar Jualan
+        </button>
+    </div>
+
+    <div class="market-container">
+        <div id="loading" style="text-align:center; padding:50px; color:#888;">
+            <i class="fas fa-spinner fa-spin"></i> Memuat data produk...
+        </div>
+        <div class="market-grid" id="gridProduk"></div>
+    </div>
+
+    <div id="modalDaftar" class="modal-overlay">
+        <div class="modal-box">
+            <span class="close-mod" onclick="tutupModal()">&times;</span>
+            <h2 style="text-align:center; color:#2b452e; margin-bottom:5px;">Form Pendaftaran</h2>
+            <p style="text-align:center; color:#666; font-size:0.85rem; margin-bottom:20px;">Isi data untuk mulai berjualan</p>
+            
+            <form action="market_action.php" method="POST" enctype="multipart/form-data">
+                
+                <div class="form-section">
+                    <h4>1. Identitas Penjual</h4>
+                    <div class="input-group">
+                        <label>Nama Lengkap <span class="wajib">*</span></label>
+                        <input type="text" name="nama_lengkap" class="form-input" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Alamat <span class="wajib">*</span></label>
+                        <input type="text" name="alamat" class="form-input" required>
+                    </div>
+                    <div class="input-group">
+                        <label>No. WhatsApp (Aktif) <span class="wajib">*</span></label>
+                        <input type="number" name="no_hp" class="form-input" placeholder="0812xxxx" required>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>2. Detail Jualan</h4>
+                    <div class="input-group">
+                        <label>Kategori <span class="wajib">*</span></label>
+                        <select name="kategori" class="form-input" id="catSelect" onchange="checkOther()" required>
+                            <option value="">-- Pilih Kategori --</option>
+                            <option value="Makanan Berat">Makanan Berat</option>
+                            <option value="Makanan Ringan">Makanan Ringan</option>
+                            <option value="Minuman">Minuman</option>
+                            <option value="Kerajinan">Kerajinan</option>
+                            <option value="Barang Bekas">Barang Bekas</option>
+                            <option value="Pakaian">Pakaian</option>
+                            <option value="Lainnya">Lainnya (Isi Sendiri)</option>
+                        </select>
+                    </div>
+                    <div class="input-group" id="normalInput">
+                        <label>Nama Produk / Menu <span class="wajib">*</span></label>
+                        <input type="text" name="nama_produk_input" class="form-input" placeholder="Misal: Nasi Goreng">
+                    </div>
+                    <div class="input-group" id="otherInput" style="display:none;">
+                        <label>Apa yang Dijual:</label>
+                        <input type="text" name="produk_lain" class="form-input" placeholder="Misal: Jasa Pangkas Rambut">
+                    </div>
+                    
+                    <div class="input-group" style="display:flex; gap:10px;">
+                        <div style="flex:1;">
+                            <label>Harga (Rp) <span class="wajib">*</span></label>
+                            <input type="number" name="harga" class="form-input" required>
+                        </div>
+                        <div style="flex:1;">
+                            <label>Stok Awal <span class="wajib">*</span></label>
+                            <input type="number" name="stok" class="form-input" value="1" required>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Foto Produk <span class="wajib">*</span></label>
+                        <input type="file" name="foto_produk" class="form-input" accept="image/*" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Deskripsi</label>
+                        <textarea name="deskripsi" class="form-input" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section" style="border:none;">
+                    <h4>3. Keamanan & Pembayaran</h4>
+                    
+                    <div class="input-group" style="background:#fff3cd; padding:10px; border-radius:10px; border:1px solid #ffeeba;">
+                        <label style="color:#856404;">Buat PIN Penghapusan (PENTING!) <span class="wajib">*</span></label>
+                        <input type="password" name="pin_hapus" class="form-input" placeholder="Contoh: 12345" required>
+                        <small style="font-size:0.7rem;">PIN ini digunakan jika nanti Anda ingin menghapus jualan ini.</small>
+                    </div>
+
+                    <div class="rek-info">
+                        <small>Biaya Upload: <b>Rp 10.000,00</b></small><br>
+                        Transfer Ke:<br>
+                        <span class="rek-num" id="rekBank">-</span>
+                        <span class="rek-num" id="rekNomor">Loading...</span>
+                        <small id="rekNama">Loading...</small>
+                    </div>
+                    <div class="input-group">
+                        <label>Upload Bukti Transfer <span class="wajib">*</span></label>
+                        <input type="file" name="bukti_tf" class="form-input" accept="image/*" required>
+                    </div>
+                </div>
+
+                <button type="submit" name="daftar_umkm" class="btn-jual" style="width:100%; border-radius:10px; padding:15px; font-size:1rem; justify-content: center;">KIRIM PENDAFTARAN</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalHapus" class="modal-overlay">
+        <div class="modal-box modal-mini">
+            <span class="close-mod" onclick="tutupModalHapus()">&times;</span>
+            <h3 style="text-align:center; color:#d32f2f;">Hapus Jualan?</h3>
+            <p style="text-align:center; font-size:0.9rem;">Masukkan PIN yang Anda buat saat mendaftar.</p>
+            
+            <form action="market_action.php" method="POST">
+                <input type="hidden" name="id_produk" id="hapusId">
+                <input type="password" name="pin_konfirmasi" class="form-input" placeholder="Masukkan PIN..." required style="text-align:center; font-size:1.2rem; letter-spacing: 5px; margin-bottom:15px;">
+                <button type="submit" name="hapus_mandiri" class="btn-jual" style="width:100%; background:#d32f2f; color:white; justify-content:center;">KONFIRMASI HAPUS</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // MODAL DAFTAR
+        function bukaModal() { document.getElementById('modalDaftar').classList.add('active'); }
+        function tutupModal() { document.getElementById('modalDaftar').classList.remove('active'); }
+
+        // MODAL HAPUS
+        function bukaModalHapus(id) { 
+            document.getElementById('hapusId').value = id;
+            document.getElementById('modalHapus').classList.add('active'); 
+        }
+        function tutupModalHapus() { document.getElementById('modalHapus').classList.remove('active'); }
+
+        // LOGIKA LAINNYA
+        function checkOther() {
+            var val = document.getElementById('catSelect').value;
+            var normalBox = document.getElementById('normalInput');
+            var otherBox = document.getElementById('otherInput');
+            if(val === 'Lainnya') {
+                otherBox.style.display = 'block'; normalBox.style.display = 'none';
+                document.querySelector('input[name="nama_produk_input"]').required = false;
+                document.querySelector('input[name="produk_lain"]').required = true;
+            } else {
+                otherBox.style.display = 'none'; normalBox.style.display = 'block';
+                document.querySelector('input[name="nama_produk_input"]').required = true;
+                document.querySelector('input[name="produk_lain"]').required = false;
+            }
+        }
+
+        async function loadMarket() {
+            try {
+                // 1. Load Produk
+                const res = await fetch('get_market.php');
+                const data = await res.json();
+                let html = '';
+
+                if(data.length === 0) {
+                    html = '<div style="text-align:center; grid-column:1/-1; padding:50px; color:#999;"><i class="fas fa-store-slash" style="font-size:3rem; margin-bottom:10px;"></i><br>Belum ada jualan tayang.</div>';
+                } else {
+                    data.forEach(p => {
+                        const fmtRp = new Intl.NumberFormat('id-ID').format(p.harga);
+                        const linkWA = `https://wa.me/${p.no_hp}?text=Halo, saya tertarik dengan ${encodeURIComponent(p.nama_produk)}`;
+                        const imgUrl = p.foto_url ? p.foto_url : 'assets/img/no-image.jpg';
+
+                        html += `
+                        <div class="product-card">
+                            <button class="btn-delete-item" onclick="bukaModalHapus(${p.id})"><i class="fas fa-trash"></i></button>
+                            <div class="p-img-box">
+                                <img src="${imgUrl}" alt="${p.nama_produk}" onerror="this.src='assets/img/no-image.jpg'">
+                                <span class="p-badge">${p.kategori}</span>
+                            </div>
+                            <div class="p-info">
+                                <div class="p-name">${p.nama_produk}</div>
+                                <div class="stok-badge">Stok: ${p.stok}</div>
+                                <div class="p-desc">${p.deskripsi}</div>
+                                <div class="p-price">Rp ${fmtRp}</div>
+                                <a href="${linkWA}" target="_blank" class="btn-wa"><i class="fab fa-whatsapp"></i> Beli Sekarang</a>
+                                <small style="display:block; margin-top:8px; color:#888; font-size:0.6rem; text-align:center;">Penjual: ${p.nama_penjual}</small>
+                            </div>
+                        </div>`;
+                    });
+                }
+                document.getElementById('gridProduk').innerHTML = html;
+                document.getElementById('loading').style.display = 'none';
+
+                // 2. Load Rekening Admin
+                const resRek = await fetch('get_rekening.php');
+                const dataRek = await resRek.json();
+                if(dataRek) {
+                    document.getElementById('rekBank').innerText = dataRek.nama_bank;
+                    document.getElementById('rekNomor').innerText = dataRek.no_rekening;
+                    document.getElementById('rekNama').innerText = "a.n " + dataRek.atas_nama;
+                }
+
+            } catch (e) { console.error(e); }
+        }
+        
+        document.addEventListener("DOMContentLoaded", function() { loadMarket(); });
+    </script>
+</body>
+</html>

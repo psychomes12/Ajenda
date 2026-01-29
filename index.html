@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AJENDA - Sempekat Sempawat</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div id="bgSlideshow" class="main-bg-slideshow"></div>
+    <div class="main-overlay"></div>
+
+    <header class="main-header">
+        <div class="header-left">
+            <div class="logo">JD</div>
+            <div class="weather-simple" id="suhu-text">--°C</div>
+        </div>
+        <nav class="header-right">
+            <a href="javascript:void(0)" onclick="tutupSemuaDrawer()" class="nav-pill">Telamaq</a>
+            <a href="javascript:void(0)" onclick="bukaAbout()" class="nav-pill">Tentang Kaiq</a>
+            <a href="javascript:void(0)" onclick="bukaLokasi()" class="nav-pill">Lokasi</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title" id="heroTitle">Sempekat<br>Sempawat</h1>
+            <p class="hero-subtitle" id="heroSubtitle">Jengan Danum</p>
+            <button class="btn-sua" onclick="bukaGerbang()">S U A</button>
+        </div>
+    </section>
+
+    <div id="aboutDrawer" class="drawer-panel drawer-about" onclick="toggleAbout()">
+        <div class="drawer-handle-dark"></div>
+        <div class="drawer-header">
+            <h3 id="aboutTitle">Tentang Kaiq</h3>
+            <p class="click-hint">(Klik untuk baca selengkapnya)</p>
+        </div>
+        <div class="hidden-details">
+            <p class="about-text" id="aboutText">Memuat data...</p>
+            <div class="drawer-image-capsule"><img src="assets/img/bg2.png" alt="Gedung BPU"></div>
+        </div>
+    </div>
+
+    <div id="lokasiDrawer" class="drawer-panel drawer-lokasi"> 
+        <div class="drawer-handle-area" onclick="toggleLokasi()">
+            <div class="drawer-handle-light"></div>
+            <div class="drawer-header">
+                <h3 id="lokasiTitle">Lokasi Jengan Danum</h3>
+                <p class="click-hint">(Klik untuk lihat peta)</p>
+            </div>
+        </div>
+        <div class="hidden-details">
+            <div class="contact-details">
+                <p>📞 <span id="contactPhone">...</span></p>
+                <p>📧 <span id="contactEmail">...</span></p>
+            </div>
+            <div class="map-wrapper"><iframe id="mapFrame" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" src=""></iframe></div>
+        </div>
+    </div>
+
+    <div id="modalGerbang" class="modal-overlay">
+        <div class="modal-box-green">
+            <h3 id="pertanyaanTeks">Loading...</h3>
+            <input type="text" id="jawabanInput" autocomplete="off" placeholder="Jawab di sini...">
+            <button class="btn-jawab-white" onclick="cekJawaban()">Jawab</button>
+            <p id="pesanError" class="error-text"></p>
+             <span class="close-modal-text" onclick="tutupGerbang()">Tutup</span>
+        </div>
+    </div>
+
+    <script src="assets/js/script.js"></script>
+</body>
+</html>
